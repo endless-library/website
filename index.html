@@ -41,7 +41,7 @@
   }
 
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}   /* no layout jump when About locks the scroll */
   body{
     margin:0;
     background:var(--paper);
@@ -70,9 +70,9 @@
 
   /* ─────────── nav ─────────── */
   /* The header is built on the page's own columns: the logo sits over the
-     sidebar and the four links sit over the four poem columns, so every
-     left edge lines up with the text below it. Logo height is a fixed
-     share of the bar, so top and bottom space stay equal at any size.   */
+     sidebar and the links share out the width over the poem. Logo height
+     is a fixed share of the bar, so top and bottom space stay equal at
+     any size.                                                           */
   .nav-bar{
     position:fixed;
     top:0;
@@ -103,7 +103,7 @@
     flex:1;
     min-width:0;
     display:grid;
-    grid-template-columns:repeat(4, 1fr);
+    grid-template-columns:repeat(5, 1fr);
     gap:16px;
     padding:0 var(--pad);
   }
@@ -512,7 +512,7 @@
   .event .meta a:hover{color:var(--green)}
   .legal{
     margin:0;
-    padding:10px var(--pad) 14px;
+    padding:12px var(--pad);
     border-top:1.5px solid var(--rule);
     font-size:var(--t);
     line-height:var(--tl);
@@ -525,47 +525,88 @@
     max-width:36em;
   }
 
-  /* ─────────── gallery popup ─────────── */
-  .gallery-panel{
-    width:min(520px, calc(100vw - 32px));
-    max-height:calc(100svh - 48px);
-    overflow:auto;
-    margin:auto;
-    padding:44px 32px 32px;
-    border:1.5px solid var(--rule);
-    background:var(--paper);
-    color:var(--ink);
+  /* ─────────── about ───────────
+     Takes over the poem's box. The copy scrolls inside that box, and its
+     blocks arrive one after another the way the poem's words do. While
+     it's open the page itself is locked, so the footer can't scroll up. */
+  html.about-open{overflow:hidden}
+  .about-open .footer{display:none}
+
+  .poem,
+  .poem-reveal{transition:opacity .5s ease .25s, visibility 0s .25s}
+  .about-open .poem,
+  .about-open .poem-reveal{
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .3s ease, visibility 0s .3s;
   }
-  .gallery-panel::backdrop{background:rgba(17,17,17,.35)}
-  .gallery-panel h2{
+
+  .about{
+    position:absolute;
+    inset:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:var(--pad);
+    scrollbar-width:thin;
+    scrollbar-color:var(--rule) transparent;
+    visibility:hidden;
+    transition:visibility 0s .35s;
+  }
+  .about:focus{outline:none}
+  .about-open .about{visibility:visible;transition:visibility 0s}
+  .about-copy{max-width:38em}
+  .about-copy > *{opacity:0;transition:opacity .3s ease-out}
+  .about-open .about-copy > *{
+    opacity:1;
+    transition:opacity .9s cubic-bezier(.33,1,.68,1) calc(min(var(--i, 0), 14) * 60ms + 180ms);
+  }
+  .about-copy h2{
+    font-family:var(--script);
+    font-weight:400;
+    font-size:32px;
+    line-height:1.1;
+    color:var(--red);
+    margin:0 0 18px;
+    padding-right:48px;             /* clear of the close button */
+  }
+  .about-copy h3{
     font-family:var(--sans);
     font-weight:500;
     font-size:var(--t);
     line-height:var(--tl);
-    margin:0 0 18px;
     color:var(--red);
+    margin:28px 0 8px;
   }
-  .gallery-panel p{font-size:var(--t);line-height:var(--tl);margin:0 0 12px}
-  .gallery-panel a:hover{color:var(--green)}
-  .gallery-panel .deadline{
-    font-size:var(--t);
-    font-weight:600;
-    letter-spacing:.12em;
-    text-transform:uppercase;
-    color:var(--blue);
-    margin:22px 0 0;
-  }
-  .gallery-close{
+  .about-copy p,
+  .about-copy ul{margin:0 0 12px}
+  .about-copy ul{padding-left:1.2em}
+  .about-copy a{text-underline-offset:2px}
+  .about-copy a:hover{color:var(--green)}
+  .about-copy .signoff{margin-top:28px}
+  .about-copy > :last-child{margin-bottom:0}   /* bottom gap = the same --pad as top and sides */
+
+  .about-close{
     position:absolute;
     top:10px;
     right:12px;
+    z-index:1;
     font:400 28px/1 var(--sans);
     color:var(--red);
     background:none;
     border:0;
     padding:4px 10px;
     cursor:pointer;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .3s ease, visibility 0s .3s;
   }
+  .about-open .about-close{
+    opacity:1;
+    visibility:visible;
+    transition:opacity .5s ease .2s, visibility 0s;
+  }
+  .about-close:hover,
+  .about-close:focus-visible{color:var(--green)}
 
   .sr-only{
     position:absolute;
@@ -635,6 +676,7 @@
     <img src="assets/logo.png" width="500" height="125" alt="Endless Library">
   </a>
   <nav class="nav-links" aria-label="Sections">
+    <a class="nav-link js-about" href="#about">About</a>
     <a class="nav-link js-calendar" href="#footer">Calendar</a>
     <a class="nav-link" href="https://shush.endlesslibrary.com.au/s/prod_VPL2PKu1Tzjug8">Memberships</a>
     <a class="nav-link" href="https://shush.endlesslibrary.com.au/c/catalogue">Catalogue</a>
@@ -647,13 +689,13 @@
   <div class="scrim"></div>
   <nav class="panel" aria-label="Sections">
     <button class="menu-close" type="button"><span class="sr-only">Close menu</span></button>
+    <a class="nav-link js-about" href="#about">About</a>
     <a class="nav-link js-calendar" href="#footer">Calendar</a>
     <a class="nav-link" href="https://shush.endlesslibrary.com.au/s/prod_VPL2PKu1Tzjug8">Memberships</a>
     <a class="nav-link" href="https://shush.endlesslibrary.com.au/c/catalogue">Catalogue</a>
     <a class="nav-link js-subscribe" href="#subscribe">Subscribe</a>
     <a class="nav-link js-forum" href="https://shush.endlesslibrary.com.au">Shush</a>
     <hr class="menu-sep">
-    <a class="nav-link secondary js-gallery" href="#gallery">Gallery callout</a>
     <a class="nav-link secondary" href="/event-submissions">Events EOI</a>
   </nav>
 </div>
@@ -667,10 +709,9 @@
       <p class="details">
         Open Saturday and Sunday, 10am – 6pm<br>
         1/292 Marrickville Road, Marrickville. Sydney<br><br>
-        <a class="text-link js-gallery" href="#gallery">Gallery callout</a><br>
-        <a class="text-link" href="/event-submissions">Events EOI</a><br><br>
+        <a class="text-link" href="/event-submissions">Events EOI</a><br>
         <button class="text-link js-subscribe" type="button">Sign up to our fortnightly newsletter</button><br>
-        <a href="mailto:contact@endlesslibrary.com.au">contact@endlesslibrary.com.au</a>
+        <a href="mailto:contact@endlesslibrary.com.au">Reach out at contact@endlesslibrary.com.au</a>
       </p>
     </aside>
 
@@ -678,6 +719,78 @@
       <p class="sr-only">There are other libraries they have not told you of; they wish to speak to you.</p>
       <ul class="poem" id="poem" aria-hidden="true"></ul>
       <button class="poem-reveal" type="button" id="poem-reveal" aria-label="Reveal the poem"></button>
+
+      <section class="about" id="about" tabindex="-1" aria-labelledby="about-title">
+        <div class="about-copy" id="about-copy">
+          <h2 id="about-title">What is Endless Library?</h2>
+          <p>Endless Library is a library, a gallery, a third place, and a membership organisation. It is a space for ideas, for finding community, for forming new communities, and for sharing the love of books with others.</p>
+
+          <h3>Location</h3>
+          <p>Endless Library is located at 1/292 Marrickville Road, accessed via Marrickville Lane, on Gadigal and Wangal land.</p>
+          <p>For more than 60,000 years, knowledge on this land has been held and passed on through story, song, Country and careful listening, long before any book was printed or shelved. A library is a young idea by comparison. As a space built around sharing what we know and learning from one another, we recognise that we gather within a much older and continuing tradition of knowledge keeping, and we hope to do so with humility and respect.</p>
+          <p>We pay our respects to Gadigal and Wangal Elders past and present.</p>
+          <p>Sovereignty was never ceded. This always was and always will be Aboriginal land.</p>
+
+          <h3>How Endless Began</h3>
+          <p>Endless Library started when a group of 22 readers decided to communitise our book collections, lease a space, and make it open to all. We were inspired by other volunteer-run homegrown libraries that we have been lucky enough to spend time in, be a part of, or imagine.</p>
+
+          <h3>Membership</h3>
+          <p>Endless Library is a not-for-profit membership organisation. You can <a href="https://shush.endlesslibrary.com.au/s/prod_VPL2PKu1Tzjug8">become a member</a> of Endless Library for $10/month or $100/year. Members can loan books from the collection, get discounts on ticketed events, and run events at the library.</p>
+          <p>Decisions about the events Endless Library hosts are made collectively by librarians.</p>
+          <p>Members who want to get involved in the running of the space can volunteer to become librarians. If you would like to get involved, please <a href="mailto:contact@endlesslibrary.com.au">get in touch via email</a>, or speak to one of the librarians when visiting Endless.</p>
+          <p>The 22 founding ‘librarians’ currently each contribute between $15 and $35 per week towards the rent and other expenses associated with running the space. We plan to do so until Endless Library’s membership becomes self-sustaining.</p>
+          <p>Endless Library didn’t start with a trust fund, wealthy benefactors, or a grant. If you are burdened with excess wealth and are interested in donating, let us know. We run on the smell of an oily rag, but our dreams are endless.</p>
+
+          <h3>Visit Endless Library</h3>
+          <p>Endless Library is now open to the public Saturdays and Sundays from 10am–6pm and at other select times for events. One day we hope to be open 7 days a week! You don’t have to be a member to visit the library during opening hours. Everyone can walk in to browse the collection, read a book, have a cup of herbal tea, sip coffee, write a poem, and otherwise make use of the space as they please.</p>
+
+          <h3>Events</h3>
+          <p>On weekdays the space is available for members to run events like book clubs, writing groups, public readings, book launches, music listenings and more. These events will soon populate the <a href="https://shush.endlesslibrary.com.au/c/events/7">Events Calendar</a>. We want to make as many Endless events as possible free to attend.</p>
+          <p>If you have an idea for an event you’d like to hold at Endless Library, fill out our <a href="/event-submissions">Library Event Expression of Interest form</a>. We are particularly interested in proposals that respond to the space as a library.</p>
+
+          <h3>The Collection</h3>
+          <p>We have embraced a creative and ad-hoc approach to cataloguing. We want browsing to be part of the fun. Endless library <a href="https://shush.endlesslibrary.com.au/c/catalogue/10">catalogue</a> is organised into small curated collections that combine fiction and non-fiction, poetry and prose that share an idea or dialogue in curious ways. This is a work in progress. We are learning as we go and the possibilities are endless.</p>
+
+          <h3>Endless Gallery</h3>
+          <p>Endless Gallery is located in the smaller room of the library space. The gallery welcomes proposals for exhibitions and public programs during our call out period which is twice a year. We are finding our identity as a gallery, but right now we are looking for art that comes from the heart, art that moves us and art that delights. We want to be a space where established artists can have a space to play and experiment, we also want to be a space where people can have their first exhibition and we want to show everything in between.</p>
+          <p>For more information on the gallery space contact us at <a href="mailto:gallery@endlesslibrary.com.au">gallery@endlesslibrary.com.au</a> or visit us during usual library hours, Saturdays &amp; Sundays from 10am–6pm. Our exhibition openings are (usually) on the first Thursday of the month, from 6–8pm. All are welcome!</p>
+
+          <h3>Facilities and Accessibility</h3>
+          <p>Endless Library consists of two rooms: a larger Library and a smaller Gallery. Both have windows.</p>
+          <p>The larger Library is approximately 16m × 4m and has a capacity of around 50 people. The smaller Gallery is approximately 6m × 4m and has a capacity of around 20 people.</p>
+          <p>There is a kitchen equipped with a stove, oven, sink and bench space for cooking. There is a projector and screen for film screenings, a small PA, seating (fold-out chairs; stools and couches) for around 50 people, a few tables, and a few couches.</p>
+          <p>Accessibility is limited by two flights of stairs and the space is not wheelchair accessible.</p>
+
+          <h3>Book Donations</h3>
+          <p>Endless Library welcomes and encourages all book donations.</p>
+          <p>Our donation policy is that books for donation <strong>should hurt you a little bit to part ways with</strong>, to protect the Library from substituting the op shop donation bin. We also ask that donations not be books easily found in council libraries, whose important role we aim to supplement rather than usurp.</p>
+          <p>If you like the idea of donating books, you are invited to exercise curatorial authority and donate them as a defined collection, or you can leave that work to the amateur librarians. While we cannot guarantee the safety of your books, we have an option for donated books to be marked reference-only (no borrowing).</p>
+          <p>We are particularly keen to accept donations of works from local authors. If you are a local author keen to donate your work, please <a href="mailto:contact@endlesslibrary.com.au">get in touch</a>.</p>
+          <p>Donations can be dropped off at the library during opening hours on Saturday and Sunday from 10am–6pm. If you would like to donate a large collection and need our help, please <a href="mailto:contact@endlesslibrary.com.au">get in touch</a> via email.</p>
+
+          <h3>Become an Endless Library Member</h3>
+          <p>You can <a href="https://shush.endlesslibrary.com.au/s/prod_VPL2PKu1Tzjug8">become a member of Endless Library</a> today for $10/month or $100/year.</p>
+          <p>By becoming an Endless member, you can:</p>
+          <ul>
+            <li>Support the existence of a community-run third space for all to enjoy,</li>
+            <li>Loan from the curated collection of over 2000 excellent books,</li>
+            <li>Get discounts on ticketed Endless events,</li>
+            <li>Run events in the space, and</li>
+            <li>Reverse the forces of alienation that divide us.</li>
+          </ul>
+
+          <h3>Stay in Touch</h3>
+          <p>You can stay updated and involved in ongoing news and discourse on these channels:</p>
+          <ul>
+            <li><a href="https://shush.endlesslibrary.com.au/">Endless Library Website</a> – holds our book catalogue, an event calendar, a discussion board,</li>
+            <li><a href="https://www.instagram.com/endless_library/">Instagram</a> – (reluctantly) or at least until we ultimately fuck off Meta and migrate our community to our superior-tech oligarch-free purpose-built website, and</li>
+            <li><button class="text-link js-subscribe" type="button">Endless Library Newsletter</button> – for fortnightly event calendars and yummy tid-bits.</li>
+          </ul>
+
+          <p class="signoff">In endless love and solidarity,<br>The Endless Librarians</p>
+        </div>
+      </section>
+      <button class="about-close" type="button" id="about-close" aria-label="Close About">×</button>
     </div>
   </div>
 </main>
@@ -690,7 +803,7 @@
       Open Saturday and Sunday, 10am – 6pm<br>
       1/292 Marrickville Road, Marrickville. Sydney<br><br>
       <button class="text-link js-subscribe" type="button">Sign up to our newsletter</button><br>
-      <a href="mailto:contact@endlesslibrary.com.au">contact@endlesslibrary.com.au</a>
+      <a href="mailto:contact@endlesslibrary.com.au">Reach out at contact@endlesslibrary.com.au</a>
     </p>
   </div>
 
@@ -707,17 +820,6 @@
 
   <p class="ack">Endless Library Acknowledges the Wangal and Gadigal people of the Eora Nation as the traditional custodians of the Land on which we meet</p>
 </footer>
-
-<dialog class="gallery-panel" id="gallery-panel" aria-labelledby="gallery-title">
-  <button class="gallery-close" id="gallery-close" type="button" aria-label="Close">×</button>
-  <h2 id="gallery-title">EOI Open for Endless Gallery January – June 2027 Program</h2>
-  <p>We are starting a library!</p>
-  <p>We are starting a gallery inside the library!</p>
-  <p>We want to show your art!</p>
-  <p>Share with your friends and their friends too!</p>
-  <p>All information and call out form is <a href="https://docs.google.com/forms/d/1Pf4pWBMlLC21YhW0bDH6hEV589Bn4Bi_rAItMo_Z_0I/edit?pli=1" target="_blank" rel="noopener">here</a>.</p>
-  <p class="deadline">Call out closes November 12th</p>
-</dialog>
 
 <script>
   /* ── Config ─────────────────────────────────────────────────────────── */
@@ -764,24 +866,12 @@
   $$('.js-calendar').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     closeMenu();
+    closeAbout(false);              // unlocks the page so the footer can scroll up
     $('#footer').scrollIntoView({
       behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
       block: 'start'
     });
   }));
-
-  /* ── Gallery popup ──────────────────────────────────────────────────── */
-  const gallery = $('#gallery-panel');
-  $$('.js-gallery').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    closeMenu();
-    gallery.showModal();
-  }));
-  $('#gallery-close').addEventListener('click', () => gallery.close());
-  gallery.addEventListener('click', e => {
-    const r = gallery.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) gallery.close();
-  });
 
   /* ── Subscribe (MailerLite popup) ───────────────────────────────────── */
   $$('.js-subscribe').forEach(el => el.addEventListener('click', e => {
@@ -789,6 +879,15 @@
     closeMenu();
     if (typeof window.ml === 'function') window.ml('show', CONFIG.mailerliteForm, true);
   }));
+
+  /* ── External links open in a new tab ───────────────────────────────────
+     Delegated, so it also covers links built later (event cards, messages). */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || !/^https?:$/.test(a.protocol) || a.origin === location.origin) return;
+    a.target = '_blank';
+    a.rel = 'noopener';
+  });
 
   /* ── Mobile menu ────────────────────────────────────────────────────── */
   const menu = $('#mobile-menu');
@@ -806,7 +905,42 @@
   toggle.addEventListener('click', openMenu);
   $('.menu-close').addEventListener('click', closeMenu);
   $('.scrim').addEventListener('click', closeMenu);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (menu.classList.contains('open')) closeMenu();
+    else closeAbout(true);
+  });
+
+  /* ── About ──────────────────────────────────────────────────────────────
+     Swaps the poem for the about copy, which scrolls inside the same box.
+     The `about-open` class on <html> also locks the page scroll.          */
+  const about = $('#about');
+  let aboutOpener = null;
+  $$('#about-copy > *').forEach((el, i) => el.style.setProperty('--i', i));
+
+  function openAbout() {
+    closeMenu();
+    if (document.documentElement.classList.contains('about-open')) return;
+    aboutOpener = document.activeElement;
+    window.scrollTo(0, 0);          // bring the page back down if the footer was part-way up
+    about.scrollTop = 0;
+    document.documentElement.classList.add('about-open');
+    about.focus({ preventScroll: true });
+  }
+  function closeAbout(restoreFocus) {
+    if (!document.documentElement.classList.contains('about-open')) return;
+    document.documentElement.classList.remove('about-open');
+    if (restoreFocus && aboutOpener) {
+      // the mobile menu is gone by now, so hand focus to its toggle instead
+      (aboutOpener.closest('.mobile-menu') ? toggle : aboutOpener).focus({ preventScroll: true });
+    }
+  }
+  $$('.js-about').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    openAbout();
+  }));
+  $('#about-close').addEventListener('click', () => closeAbout(true));
+  if (location.hash === '#about') openAbout();
 
   /* ── Events: formatting helpers ─────────────────────────────────────── */
   const fmt = opts => new Intl.DateTimeFormat('en-AU', { timeZone: CONFIG.timeZone, ...opts });

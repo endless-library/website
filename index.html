@@ -332,6 +332,16 @@
     transition:opacity .5s ease-out;
   }
 
+  /* Drifting: a few words at a time ease from dot to word and back, over 4s
+     each way. The dot leaves early and the word arrives late (and the
+     reverse on the way out) so the two barely overlap. `drift` holds the
+     slow transitions for the whole life of the effect; `drift-on` is the
+     word-showing state. Both sit above the hover/tap rules so those win. */
+  .word.drift .dot{transition:opacity 4s ease-in}
+  .word.drift .w{transition:opacity 4s ease-out}
+  .word.drift-on .dot{opacity:0;transition:opacity 4s ease-out}
+  .word.drift-on .w{opacity:1;transition:opacity 4s ease-in}
+
   /* Revealing: the dot goes quickly, the word arrives a beat later and more
      slowly, so the two barely overlap. --d staggers the reveal-all sweep.  */
   .word.on .dot,
@@ -850,6 +860,34 @@
     li.addEventListener('click', () => li.classList.toggle('on'));
     poem.appendChild(li);
   });
+
+  /* Drift: every so often a dot turns into its word and back again, two to
+     six at a time, each fade taking 4s. Skipped for reduced motion.     */
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const FADE = 4000;
+    const words = $$('.word', poem);
+    let drifting = 0;
+    const startDrift = w => {
+      drifting++;
+      w.classList.add('drift', 'drift-on');
+      setTimeout(() => {
+        w.classList.remove('drift-on');         // fade back to the dot...
+        setTimeout(() => {
+          w.classList.remove('drift');          // ...then hand control back to hover/tap
+          drifting--;
+        }, FADE + 100);
+      }, FADE + 1500 + Math.random() * 2500);   // fade in, then hold for 1.5–4s
+    };
+    const tick = () => {
+      const want = 2 + Math.floor(Math.random() * 5);
+      if (!document.hidden && drifting < want) {
+        const idle = words.filter(w => !w.matches('.drift, .on, :hover'));
+        if (idle.length) startDrift(idle[Math.floor(Math.random() * idle.length)]);
+      }
+      setTimeout(tick, 800 + Math.random() * 1700);
+    };
+    setTimeout(tick, 1500);
+  }
 
   const revealBtn = $('#poem-reveal');
   const showPoem = on => poem.classList.toggle('reveal', on);

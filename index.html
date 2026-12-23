@@ -70,9 +70,9 @@
 
   /* ─────────── nav ─────────── */
   /* The header is built on the page's own columns: the logo sits over the
-     sidebar and the links share out the width over the poem. Logo height
-     is a fixed share of the bar, so top and bottom space stay equal at
-     any size.                                                           */
+     sidebar and the links sit over the poem's four columns, so each left
+     edge lines up with the words below it. Logo height is a fixed share
+     of the bar, so top and bottom space stay equal at any size.         */
   .nav-bar{
     position:fixed;
     top:0;
@@ -103,7 +103,7 @@
     flex:1;
     min-width:0;
     display:grid;
-    grid-template-columns:repeat(5, 1fr);
+    grid-template-columns:repeat(4, 1fr);
     gap:16px;
     padding:0 var(--pad);
   }
@@ -231,14 +231,6 @@
     flex-direction:column;
     justify-content:space-between;
     padding:var(--pad);
-  }
-  .intro-text{
-    font-family:var(--sans);
-    font-weight:400;
-    font-size:var(--t);
-    line-height:var(--tl);
-    margin:0;
-    max-width:15em;
   }
   .sidebar-art{
     flex:1 1 0;
@@ -688,8 +680,6 @@
   <nav class="nav-links" aria-label="Sections">
     <a class="nav-link js-about" href="#about">About</a>
     <a class="nav-link js-calendar" href="#footer">Calendar</a>
-    <a class="nav-link" href="https://shush.endlesslibrary.com.au/s/prod_VPL2PKu1Tzjug8">Memberships</a>
-    <a class="nav-link" href="https://shush.endlesslibrary.com.au/c/catalogue">Catalogue</a>
     <a class="nav-link js-forum" href="https://shush.endlesslibrary.com.au">Shush</a>
   </nav>
   <button class="nav-link menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
@@ -701,12 +691,11 @@
     <button class="menu-close" type="button"><span class="sr-only">Close menu</span></button>
     <a class="nav-link js-about" href="#about">About</a>
     <a class="nav-link js-calendar" href="#footer">Calendar</a>
-    <a class="nav-link" href="https://shush.endlesslibrary.com.au/s/prod_VPL2PKu1Tzjug8">Memberships</a>
-    <a class="nav-link" href="https://shush.endlesslibrary.com.au/c/catalogue">Catalogue</a>
-    <a class="nav-link js-subscribe" href="#subscribe">Subscribe</a>
     <a class="nav-link js-forum" href="https://shush.endlesslibrary.com.au">Shush</a>
     <hr class="menu-sep">
     <a class="nav-link secondary" href="/event-submissions">Events EOI</a>
+    <a class="nav-link secondary js-subscribe" href="#subscribe">Newsletter</a>
+    <a class="nav-link secondary" href="/gift-membership">Gift Memberships</a>
   </nav>
 </div>
 
@@ -714,13 +703,16 @@
   <div class="line-panel" aria-hidden="true"></div>
   <div class="body-panel">
     <aside class="sidebar">
-      <h1 class="intro-text">Endless Library is an independent library and community activity space.</h1>
+      <h1 class="sr-only">Endless Library is an independent library and community activity space.</h1>
+      <p class="details sidebar-links">
+        <a class="text-link" href="/event-submissions">Events EOI</a><br>
+        <button class="text-link js-subscribe" type="button">Sign up to our fortnightly newsletter</button><br>
+        <a class="text-link" href="/gift-membership">Gift Memberships</a>
+      </p>
       <img class="sidebar-art" src="assets/sidebar.png" width="1024" height="1280" alt="" aria-hidden="true">
       <p class="details">
         Open Saturday and Sunday, 10am – 6pm<br>
         1/292 Marrickville Road, Marrickville. Sydney<br><br>
-        <a class="text-link" href="/event-submissions">Events EOI</a><br>
-        <button class="text-link js-subscribe" type="button">Sign up to our fortnightly newsletter</button><br>
         <a href="mailto:contact@endlesslibrary.com.au">Reach out at contact@endlesslibrary.com.au</a>
       </p>
     </aside>
